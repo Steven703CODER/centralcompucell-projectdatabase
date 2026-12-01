@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Laporan penjualan{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Laporan penjualan</h1>
+    <p>Ringkasan penjualan selesai pada periode yang dipilih. Penjualan yang dibatalkan tidak dihitung.</p>
+  </div>
+  <div class="aksi">
+    <a class="tombol tombol-tenang" href="{{ url_for('laporan_xlsx', dari=dari, sampai=sampai) }}">Unduh rincian Excel</a>
+    <button type="button" class="tombol tombol-tenang" data-cetak>Cetak</button>
+  </div>
+</header>
+
+<nav class="cepat tidak-cetak" aria-label="Periode cepat">
+  {% for label, d, s in cepat %}<a href="{{ url_for('laporan', dari=d, sampai=s) }}"{% if d == dari and s == sampai %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
+<form class="filter tidak-cetak" method="get">
+  <div class="isian">
+    <label for="dari">Dari tanggal</label>
+    <input id="dari" name="dari" type="date" value="{{ dari }}">
+  </div>
+  <div class="isian">
+    <label for="sampai">Sampai tanggal</label>
+    <input id="sampai" name="sampai" type="date" value="{{ sampai }}">
+  </div>
+  <button type="submit" class="tombol tombol-tenang">Tampilkan</button>
+</form>
+
+<p class="ringkasan-filter">Periode <strong>{{ dari|tgl_pendek }}</strong> sampai <strong>{{ sampai|tgl_pendek }}</strong>.</p>
+
+<section class="ringkas" aria-label="Ringkasan periode">
+  <div>
+    <p class="ringkas-nilai">{{ ringkas.t|rupiah }}</p>
+    <p class="ringkas-ket">Total penjualan</p>
+  </div>
+  <div>
+    <p class="ringkas-nilai">{{ ringkas.n }}</p>
+    <p class="ringkas-ket">Transaksi selesai{% if batal %}, {{ batal }} dibatalkan{% endif %}</p>
+  </div>
+  <div>
+    <p class="ringkas-nilai">{{ qty }}</p>
+    <p class="ringkas-ket">Unit barang terjual</p>
+  </div>
+</section>
+
+{% if ringkas.n %}
+<div class="dua">
+  <section>
+    <h2>Per metode pembayaran</h2>
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Metode</th><th class="num">Transaksi</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        {% for r in metode %}<tr><td>{{ r.metode }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.t|rupiah }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Per kategori</h2>
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Kategori</th><th class="num">Unit</th><th class="num">Nilai</th></tr></thead>
+        <tbody>
+        {% for r in kategori %}<tr><td>{{ r.kategori }}</td><td class="num">{{ r.qty }}</td><td class="num">{{ r.omzet|rupiah }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel panel-jarak">
+  <h2>Barang terlaris</h2>
+  <div class="tabel-bungkus">
+    <table>
+      <thead><tr><th>Barang</th><th class="num">Unit terjual</th><th class="num">Nilai penjualan</th></tr></thead>
+      <tbody>
+      {% for r in terlaris %}<tr><td>{{ r.nama }}<span class="meta">{{ r.merek }}</span></td><td class="num">{{ r.qty }}</td><td class="num">{{ r.omzet|rupiah }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Per hari</h2>
+  <div class="tabel-bungkus">
+    <table>
+      <thead><tr><th>Tanggal</th><th class="num">Transaksi</th><th class="num">Total</th></tr></thead>
+      <tbody>
+      {% for r in harian %}<tr><td>{{ r.tgl|tgl_pendek }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.t|rupiah }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<p class="kosong">Tidak ada penjualan selesai pada periode ini.</p>
+{% endif %}
+{% endblock %}

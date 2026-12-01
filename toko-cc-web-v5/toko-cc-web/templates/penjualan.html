@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_halaman with context %}
+{% block title %}Penjualan{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Penjualan</h1>
+    <p>Riwayat penjualan di toko. Pembayaran diterima langsung di toko, sistem hanya mencatat hasilnya.</p>
+  </div>
+  {% if bisa_tulis %}
+  <div class="aksi"><a class="tombol" href="{{ url_for('penjualan_baru') }}">Catat penjualan</a></div>
+  {% endif %}
+</header>
+
+<form class="filter" method="get">
+  <div class="isian">
+    <label for="dari">Dari tanggal</label>
+    <input id="dari" name="dari" type="date" value="{{ dari }}">
+  </div>
+  <div class="isian">
+    <label for="sampai">Sampai tanggal</label>
+    <input id="sampai" name="sampai" type="date" value="{{ sampai }}">
+  </div>
+  <div class="isian">
+    <label for="metode">Metode pembayaran</label>
+    <select id="metode" name="metode">
+      <option value="">Semua metode</option>
+      {% for m in metode_list %}<option value="{{ m }}"{% if m == metode %} selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="isian">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">Semua status</option>
+      <option value="selesai"{% if status == 'selesai' %} selected{% endif %}>Selesai</option>
+      <option value="batal"{% if status == 'batal' %} selected{% endif %}>Dibatalkan</option>
+    </select>
+  </div>
+  <button type="submit" class="tombol tombol-tenang">Tampilkan</button>
+  {% if dari or sampai or metode or status %}<a class="tautan" href="{{ url_for('penjualan') }}">Hapus filter</a>{% endif %}
+</form>
+
+<p class="ringkasan-filter"><strong>{{ ringkas.n }}</strong> transaksi selesai, total <strong>{{ ringkas.t|rupiah }}</strong>{% if dari or sampai or metode or status %} (sesuai filter){% endif %}. Penjualan yang dibatalkan tidak dihitung.</p>
+
+{% if rows %}
+<div class="tabel-bungkus">
+  <table>
+    <thead>
+      <tr><th>No</th><th>Waktu</th><th>Metode</th><th class="num">Jumlah barang</th><th class="num">Total</th><th>Dicatat oleh</th></tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr{% if r.status == 'batal' %} class="baris-batal"{% endif %}>
+        <td><a href="{{ url_for('penjualan_detail', sale_id=r.id) }}">#{{ r.id }}</a></td>
+        <td class="waktu">{{ r.waktu|tgl }}</td>
+        <td>{{ r.metode }}</td>
+        <td class="num">{{ r.qty }}</td>
+        <td class="num"><strong class="total">{{ r.total|rupiah }}</strong>{% if r.status == 'batal' %} <span class="lencana lencana-batal">Batal</span>{% endif %}</td>
+        <td>{{ r.pencatat }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ nav_halaman(pager) }}
+{% else %}
+<p class="kosong">{% if dari or sampai or metode or status %}Tidak ada penjualan yang cocok dengan filter.{% else %}Belum ada penjualan tercatat.{% if bisa_tulis %} <a href="{{ url_for('penjualan_baru') }}">Catat penjualan pertama</a>.{% endif %}{% endif %}</p>
+{% endif %}
+{% endblock %}

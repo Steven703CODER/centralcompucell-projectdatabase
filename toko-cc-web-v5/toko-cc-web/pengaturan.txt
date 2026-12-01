@@ -1,0 +1,25 @@
+# Pengaturan situs. Baris yang diawali tanda # diabaikan.
+# Untuk mengubah sesuatu: hapus tanda # di depan barisnya, ubah nilainya, simpan berkas ini,
+# lalu tutup dan jalankan ulang situs.
+
+# Nama toko yang tampil di situs dan struk.
+# TOKO_NAMA=Central Compucell
+
+# Siapa yang bisa membuka situs.
+#   127.0.0.1  = hanya komputer toko ini (bawaan, paling aman).
+#   0.0.0.0    = bisa dibuka juga dari HP atau laptop lain di Wi-Fi toko.
+#                Kalau dipakai, isi TOKO_IZIN_IP di bawah agar hanya jaringan toko yang diizinkan.
+# TOKO_HOST=0.0.0.0
+# TOKO_PORT=5000
+
+# Alamat yang diizinkan, dipisah koma. Rentang jaringan toko biasanya 192.168.1.0/24
+# (lihat alamat IP komputer toko di pengaturan jaringan, lalu ganti angka terakhirnya menjadi 0).
+# Perangkat lain juga bisa ditambahkan dari menu Perangkat berizin di dalam situs.
+# TOKO_IZIN_IP=127.0.0.1,::1,192.168.1.0/24
+
+# Ganti ke 1 setelah stok awal semua barang diinput, agar sisa stok dihitung
+# dan penjualan yang melebihi stok ditolak.
+# TOKO_HITUNG_SISA_STOK=1
+
+# Salin cadangan otomatis ke lokasi kedua, misalnya flashdisk.
+# TOKO_CADANGAN_KE=E:\cadangan-toko

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Catat barang masuk atau keluar{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Catat barang masuk atau keluar</h1>
+    <p>Penjualan tidak perlu dicatat di sini. Barang yang terjual otomatis tercatat keluar saat penjualan disimpan.</p>
+  </div>
+</header>
+
+<form method="post" class="formulir" data-sekali>
+  {{ csrf() }}
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+
+  <fieldset class="isian">
+    <legend>Jenis catatan</legend>
+    <label class="pilihan"><input type="radio" name="jenis" value="masuk"{% if form.jenis == 'masuk' %} checked{% endif %}> Barang masuk</label>
+    <label class="pilihan"><input type="radio" name="jenis" value="keluar"{% if form.jenis == 'keluar' %} checked{% endif %}> Barang keluar selain penjualan</label>
+  </fieldset>
+
+  <div class="isian picker" data-mode="tunggal">
+    <label for="cari">Barang</label>
+    <input id="cari" type="search" class="picker-input" placeholder="Ketik nama, merek, kode, atau kategori" autocomplete="off">
+    <input type="hidden" name="item_id" class="picker-id" value="{{ form.item_id }}">
+    <p class="picker-pilihan" role="status"{% if not form.item_id %} hidden{% endif %}></p>
+    <div class="picker-hasil" hidden></div>
+    <p class="pesan-isian" id="pesan-barang" role="alert" hidden>Pilih barang dari daftar hasil pencarian.</p>
+  </div>
+
+  <div class="isian">
+    <label for="jumlah">Jumlah</label>
+    <input id="jumlah" name="jumlah" type="number" min="1" step="1" value="{{ form.jumlah }}" required>
+  </div>
+
+  <div class="isian">
+    <label for="waktu">Waktu kejadian</label>
+    <input id="waktu" name="waktu" type="datetime-local" value="{{ form.waktu }}" required>
+    <p class="petunjuk">Isi sesuai waktu barang benar-benar masuk atau keluar, terutama jika dicatat dari catatan manual karyawan.</p>
+  </div>
+
+  <div class="isian">
+    <label for="keterangan">Keterangan<span class="untuk-keluar"{% if form.jenis != 'keluar' %} hidden{% endif %}> (wajib untuk barang keluar)</span></label>
+    <input id="keterangan" name="keterangan" type="text" maxlength="200" value="{{ form.keterangan }}">
+    <p class="petunjuk untuk-keluar"{% if form.jenis != 'keluar' %} hidden{% endif %}>Contoh: rusak saat dipajang.</p>
+  </div>
+
+  <div class="aksi">
+    <button type="submit" class="tombol">Simpan catatan</button>
+    <a class="tautan" href="{{ url_for('mutasi') }}">Batal</a>
+  </div>
+</form>
+
+<script type="application/json" id="katalog">{{ katalog|tojson }}</script>
+{% endblock %}

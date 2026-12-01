@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_halaman with context %}
+{% block title %}Barang masuk dan keluar{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Barang masuk dan keluar</h1>
+    <p>Barang yang terjual otomatis tercatat keluar saat penjualan disimpan.</p>
+  </div>
+  {% if bisa_tulis %}
+  <div class="aksi">
+    <a class="tombol" href="{{ url_for('mutasi_baru', jenis='masuk') }}">Catat barang masuk</a>
+    <a class="tombol tombol-tenang" href="{{ url_for('mutasi_baru', jenis='keluar') }}">Catat barang keluar</a>
+    <a class="tombol tombol-tenang" href="{{ url_for('mutasi_xlsx', q=q, jenis=jenis, dari=dari, sampai=sampai) }}">Unduh Excel</a>
+  </div>
+  {% else %}
+  <div class="aksi"><a class="tombol tombol-tenang" href="{{ url_for('mutasi_xlsx', q=q, jenis=jenis, dari=dari, sampai=sampai) }}">Unduh Excel</a></div>
+  {% endif %}
+</header>
+
+<form class="filter" method="get">
+  <div class="isian">
+    <label for="q">Cari</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Barang, kode, atau keterangan">
+  </div>
+  <div class="isian">
+    <label for="jenis">Jenis</label>
+    <select id="jenis" name="jenis">
+      <option value="">Masuk dan keluar</option>
+      <option value="masuk"{% if jenis == 'masuk' %} selected{% endif %}>Barang masuk</option>
+      <option value="keluar"{% if jenis == 'keluar' %} selected{% endif %}>Barang keluar</option>
+    </select>
+  </div>
+  <div class="isian">
+    <label for="dari">Dari tanggal</label>
+    <input id="dari" name="dari" type="date" value="{{ dari }}">
+  </div>
+  <div class="isian">
+    <label for="sampai">Sampai tanggal</label>
+    <input id="sampai" name="sampai" type="date" value="{{ sampai }}">
+  </div>
+  <button type="submit" class="tombol tombol-tenang">Tampilkan</button>
+  {% if q or jenis or dari or sampai %}<a class="tautan" href="{{ url_for('mutasi') }}">Hapus filter</a>{% endif %}
+</form>
+
+{% if rows %}
+<div class="tabel-bungkus">
+  <table>
+    <thead>
+      <tr><th>Waktu</th><th>Jenis</th><th>Barang</th><th class="num">Jumlah</th><th>Keterangan</th><th>Dicatat oleh</th></tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="waktu">{{ r.waktu|tgl }}</td>
+        <td><span class="lencana lencana-{{ r.jenis }}">{{ 'Masuk' if r.jenis == 'masuk' else 'Keluar' }}</span></td>
+        <td>{{ r.nama }}<span class="meta">{{ r.merek }}{% if r.kode %}, {{ r.kode }}{% endif %}</span></td>
+        <td class="num">{{ r.jumlah }}</td>
+        <td>
+          {% if r.sale_id %}<a href="{{ url_for('penjualan_detail', sale_id=r.sale_id) }}">{{ 'Pembatalan penjualan' if r.jenis == 'masuk' else 'Penjualan' }} #{{ r.sale_id }}</a>
+          {% else %}{{ r.keterangan or '-' }}{% endif %}
+        </td>
+        <td>{{ r.pencatat }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ nav_halaman(pager) }}
+{% else %}
+<p class="kosong">{% if q or jenis or dari or sampai %}Tidak ada catatan yang cocok dengan filter.{% else %}Belum ada barang masuk atau keluar yang tercatat.{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Impor barang{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Impor barang dari Excel</h1>
+    <p>Isi daftar barang di Excel, satu kolom untuk satu isian (nama, merek, kategori, harga, dan seterusnya), lalu unggah. Barang baru otomatis masuk ke daftar barang.</p>
+  </div>
+  <div class="aksi"><a class="tombol tombol-tenang" href="{{ url_for('impor_template') }}">Unduh template Excel</a></div>
+</header>
+
+{% if errors %}
+<div class="pesan pesan-error" role="alert">
+  <p><strong>Tidak ada data yang disimpan.</strong> Perbaiki {{ total_errors }} masalah berikut di berkas, lalu unggah lagi.</p>
+  <ul class="galat-impor">
+    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    {% if total_errors > errors|length %}<li>Dan {{ total_errors - errors|length }} masalah lainnya.</li>{% endif %}
+  </ul>
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="formulir" data-sekali>
+  {{ csrf() }}
+  <div class="isian">
+    <label for="berkas">Berkas Excel (.xlsx)</label>
+    <input id="berkas" name="berkas" type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+    <p class="petunjuk">Maksimal 5.000 baris dan 2 MB. Pakai template Excel di atas agar kolomnya pas. Berkas CSV lama tetap bisa dibaca.</p>
+  </div>
+  <button type="submit" class="tombol">Impor sekarang</button>
+</form>
+
+<section class="panel">
+  <h2>Kolom yang dibaca</h2>
+  <div class="tabel-bungkus">
+    <table>
+      <thead><tr><th>Kolom</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td class="kolom-kode">Nama barang</td><td>Ya</td><td>Nama barang.</td></tr>
+        <tr><td class="kolom-kode">Merek</td><td>Ya</td><td>Merek barang. Merek baru ditambahkan otomatis. Untuk barang yang tidak bermerek, tulis <strong>Tanpa merek</strong> (kolom kosong dianggap salah).</td></tr>
+        <tr><td class="kolom-kode">Kategori</td><td>Ya</td><td>Kategori barang. Kategori baru ditambahkan otomatis, huruf besar atau kecil dianggap sama.</td></tr>
+        <tr><td class="kolom-kode">Harga</td><td>Ya</td><td>Harga jual dalam rupiah, angka saja, misalnya 245000.</td></tr>
+        <tr><td class="kolom-kode">Kode</td><td>Tidak</td><td>Kode internal atau barcode. Tidak boleh sama dengan barang lain.</td></tr>
+        <tr><td class="kolom-kode">Stok awal</td><td>Tidak</td><td>Jumlah barang yang ada sekarang. Dicatat sebagai barang masuk dengan keterangan Stok awal.</td></tr>
+        <tr><td class="kolom-kode">Stok minimum</td><td>Tidak</td><td>Batas peringatan stok menipis.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="catatan-kecil">Barang yang nama dan mereknya sudah ada akan diperbarui (kategori, harga, kode, stok minimum), bukan dibuat ganda. Stok awal hanya dicatat sekali per barang, jadi mengunggah berkas yang sama dua kali tidak menggandakan stok. Seluruh berkas diperiksa dulu: jika ada satu baris yang salah, tidak ada yang disimpan.</p>
+</section>
+{% endblock %}

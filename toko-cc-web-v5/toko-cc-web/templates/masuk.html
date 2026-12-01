@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, pesan_flash with context %}
+{% block title %}Masuk{% endblock %}
+{% block body %}
+<div class="masuk">
+  <section class="masuk-kartu">
+    <h1>{{ store_name }}</h1>
+    <p class="masuk-ket">Masuk untuk melihat dan mencatat stok serta penjualan.</p>
+    {{ pesan_flash() }}
+    <form method="post" autocomplete="on">
+      {{ csrf() }}
+      <div class="isian">
+        <label for="username">Nama pengguna</label>
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" required autofocus>
+      </div>
+      <div class="isian">
+        <label for="password">Kata sandi</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="tombol tombol-penuh">Masuk</button>
+    </form>
+    <p class="masuk-catatan">Situs ini tertutup. Hanya komputer yang diberi izin yang dapat membukanya.</p>
+  </section>
+</div>
+{% endblock %}

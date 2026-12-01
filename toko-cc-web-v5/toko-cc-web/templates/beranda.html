@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Beranda</h1>
+    <p>Selamat datang, {{ g.user.nama }}.</p>
+  </div>
+  {% if bisa_tulis %}
+  <div class="aksi">
+    <a class="tombol" href="{{ url_for('penjualan_baru') }}">Catat penjualan</a>
+    <a class="tombol tombol-tenang" href="{{ url_for('mutasi_baru', jenis='masuk') }}">Catat barang masuk</a>
+    <a class="tombol tombol-tenang" href="{{ url_for('barang_baru') }}">Tambah barang</a>
+  </div>
+  {% endif %}
+</header>
+
+{% if cadangan_lama %}
+<div class="pesan pesan-peringatan" role="status">
+  <p>{% if cadangan %}Cadangan terakhir dibuat {{ cadangan.strftime('%Y-%m-%d %H:%M')|tgl }}, lebih dari 3 hari lalu.{% else %}Belum ada cadangan data.{% endif %} Cadangan melindungi data jika aplikasi atau komputer bermasalah.</p>
+  {% if adalah_pemilik %}
+  <form method="post" action="{{ url_for('cadangkan') }}">
+    {{ csrf() }}
+    <button type="submit" class="tombol tombol-kecil">Cadangkan sekarang</button>
+  </form>
+  {% else %}
+  <p>Minta pemilik untuk membuat cadangan.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="ringkas" aria-label="Ringkasan">
+  <div>
+    <p class="ringkas-nilai">{{ stats.hari.t|rupiah }}</p>
+    <p class="ringkas-ket">Penjualan hari ini, {{ stats.hari.n }} transaksi</p>
+  </div>
+  <div>
+    <p class="ringkas-nilai">{{ stats.bulan.t|rupiah }}</p>
+    <p class="ringkas-ket">Penjualan bulan ini, {{ stats.bulan.n }} transaksi</p>
+  </div>
+  <div>
+    <p class="ringkas-nilai">{{ stats.barang }}</p>
+    <p class="ringkas-ket">Barang aktif di data barang</p>
+  </div>
+</section>
+
+<section class="panel" aria-label="Penjualan 7 hari terakhir">
+  <h2>Penjualan 7 hari terakhir</h2>
+  <div class="grafik-bungkus">
+  <svg class="grafik" viewBox="0 0 700 200" role="img" aria-label="Grafik batang penjualan per hari selama 7 hari terakhir">
+    <line class="grafik-dasar" x1="10" y1="150" x2="690" y2="150"/>
+    {% for d in grafik %}
+    {% set x = 20 + loop.index0 * 96 %}
+    {% set h = (d.pct * 1.15)|round|int %}
+    <g>
+      <title>{{ d.tgl }}: {{ d.total|rupiah }}</title>
+      {% if d.total %}<rect class="grafik-batang" x="{{ x + 8 }}" y="{{ 150 - h }}" width="64" height="{{ h }}" rx="3"/>
+      <text class="grafik-nilai" x="{{ x + 40 }}" y="{{ 144 - h }}" text-anchor="middle">{{ d.total|rp_singkat }}</text>{% endif %}
+      <text class="grafik-label" x="{{ x + 40 }}" y="170" text-anchor="middle">{{ d.hari }}</text>
+      <text class="grafik-tgl" x="{{ x + 40 }}" y="187" text-anchor="middle">{{ d.tgl }}</text>
+    </g>
+    {% endfor %}
+  </svg>
+  </div>
+</section>
+
+{% if show_stock_qty and menipis %}
+<section class="panel" aria-label="Stok menipis">
+  <h2>Stok menipis atau habis</h2>
+  <div class="tabel-bungkus">
+    <table>
+      <thead><tr><th>Barang</th><th class="num">Sisa</th><th class="num">Minimum</th>{% if bisa_tulis %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in menipis %}
+        <tr>
+          <td>{{ r.nama }}<span class="meta">{{ r.merek }}</span></td>
+          <td class="num{% if r.sisa <= 0 %} negatif{% endif %}"><strong>{{ r.sisa }}</strong></td>
+          <td class="num">{{ r.stok_minimum }}</td>
+          {% if bisa_tulis %}<td class="waktu"><a href="{{ url_for('mutasi_baru', jenis='masuk', item=r.id) }}">Catat masuk</a></td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="lainnya"><a href="{{ url_for('stok', tampil='menipis') }}">Lihat semua yang menipis</a></p>
+</section>
+{% endif %}
+
+<div class="dua">
+  <section>
+    <h2>Penjualan terakhir</h2>
+    {% if penjualan %}
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>No</th><th>Waktu</th><th>Metode</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        {% for s in penjualan %}
+          <tr>
+            <td><a href="{{ url_for('penjualan_detail', sale_id=s.id) }}">#{{ s.id }}</a></td>
+            <td class="waktu">{{ s.waktu|tgl }}</td>
+            <td>{{ s.metode }}</td>
+            <td class="num">{{ s.total|rupiah }}{% if s.status == 'batal' %} <span class="lencana lencana-batal">Batal</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="lainnya"><a href="{{ url_for('penjualan') }}">Lihat semua penjualan</a></p>
+    {% else %}
+    <p class="kosong">Belum ada penjualan tercatat.{% if bisa_tulis %} <a href="{{ url_for('penjualan_baru') }}">Catat penjualan pertama</a>.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Barang masuk dan keluar terakhir</h2>
+    {% if mutasi %}
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Waktu</th><th>Jenis</th><th>Barang</th><th class="num">Jumlah</th></tr></thead>
+        <tbody>
+        {% for m in mutasi %}
+          <tr>
+            <td class="waktu">{{ m.waktu|tgl }}</td>
+            <td><span class="lencana lencana-{{ m.jenis }}">{{ 'Masuk' if m.jenis == 'masuk' else 'Keluar' }}</span></td>
+            <td>{{ m.nama }}<span class="meta">{{ m.merek }}</span></td>
+            <td class="num">{{ m.jumlah }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="lainnya"><a href="{{ url_for('mutasi') }}">Lihat semua catatan</a></p>
+    {% else %}
+    <p class="kosong">Belum ada barang masuk atau keluar yang tercatat.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if cadangan and not cadangan_lama %}
+<p class="catatan-kecil">Cadangan data terakhir: {{ cadangan.strftime('%Y-%m-%d %H:%M')|tgl }}.</p>
+{% endif %}
+{% endblock %}

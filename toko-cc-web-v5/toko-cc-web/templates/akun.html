@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Akun saya{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Akun saya</h1>
+    <p>Masuk sebagai <strong>{{ g.user.nama }}</strong>, peran {{ role_label[g.user.role]|lower }}.</p>
+  </div>
+</header>
+
+<form method="post" class="formulir">
+  {{ csrf() }}
+  <h2>Ganti kata sandi</h2>
+  <div class="isian">
+    <label for="lama">Kata sandi lama</label>
+    <input id="lama" name="lama" type="password" autocomplete="current-password" required>
+  </div>
+  <div class="isian">
+    <label for="baru">Kata sandi baru</label>
+    <input id="baru" name="baru" type="password" minlength="8" autocomplete="new-password" required>
+    <p class="petunjuk">Minimal 8 karakter.</p>
+  </div>
+  <div class="isian">
+    <label for="ulang">Ulangi kata sandi baru</label>
+    <input id="ulang" name="ulang" type="password" minlength="8" autocomplete="new-password" required>
+  </div>
+  <button type="submit" class="tombol">Simpan kata sandi</button>
+</form>
+{% endblock %}

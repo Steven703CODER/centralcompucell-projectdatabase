@@ -1,0 +1,17 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro pesan_flash() %}
+{% for kategori, teks in get_flashed_messages(with_categories=true) %}
+<p class="pesan pesan-{{ kategori }}" role="{{ 'alert' if kategori == 'error' else 'status' }}">{{ teks }}</p>
+{% endfor %}
+{% endmacro %}
+
+{% macro nav_halaman(p) %}
+{% if p.pages > 1 %}
+<nav class="halaman" aria-label="Halaman data">
+  {% if p.page > 1 %}<a href="{{ page_url(p.page - 1) }}">Sebelumnya</a>{% else %}<span></span>{% endif %}
+  <span>Halaman {{ p.page }} dari {{ p.pages }}, {{ p.total }} data</span>
+  {% if p.page < p.pages %}<a href="{{ page_url(p.page + 1) }}">Berikutnya</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

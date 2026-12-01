@@ -1,0 +1,51 @@
+{% from "_macros.html" import csrf, pesan_flash with context %}<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}{% endblock %} - {{ store_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% block body %}
+{% set ep = request.endpoint or '' %}
+<div class="shell">
+  <aside class="side">
+    <a class="merek" href="{{ url_for('beranda') }}">{{ store_name }}</a>
+    <p class="merek-ket">Pencatatan stok dan penjualan</p>
+    <nav class="menu" aria-label="Menu utama">
+      <a href="{{ url_for('beranda') }}"{% if ep == 'beranda' %} aria-current="page"{% endif %}>Beranda</a>
+      <a href="{{ url_for('stok') }}"{% if ep == 'stok' %} aria-current="page"{% endif %}>Stok</a>
+      <a href="{{ url_for('barang') }}"{% if ep.startswith('barang') %} aria-current="page"{% endif %}>Data barang</a>
+      <a href="{{ url_for('mutasi') }}"{% if ep.startswith('mutasi') %} aria-current="page"{% endif %}>Barang masuk dan keluar</a>
+      <a href="{{ url_for('penjualan') }}"{% if ep.startswith('penjualan') %} aria-current="page"{% endif %}>Penjualan</a>
+      <a href="{{ url_for('laporan') }}"{% if ep.startswith('laporan') %} aria-current="page"{% endif %}>Laporan</a>
+      <p class="menu-judul">Pengelolaan</p>
+      {% if bisa_tulis %}<a href="{{ url_for('impor') }}"{% if ep.startswith('impor') %} aria-current="page"{% endif %}>Impor barang</a>{% endif %}
+      <a href="{{ url_for('cadangan') }}"{% if ep.startswith('cadang') %} aria-current="page"{% endif %}>Cadangan data</a>
+      {% if adalah_pemilik %}
+      <a href="{{ url_for('komputer') }}"{% if ep.startswith('komputer') %} aria-current="page"{% endif %}>Perangkat berizin</a>
+      <a href="{{ url_for('akun_kelola') }}"{% if ep == 'akun_kelola' %} aria-current="page"{% endif %}>Kelola akun</a>
+      <a href="{{ url_for('audit_halaman') }}"{% if ep.startswith('audit') %} aria-current="page"{% endif %}>Jejak audit</a>
+      {% endif %}
+      <a href="{{ url_for('akun') }}"{% if ep == 'akun' %} aria-current="page"{% endif %}>Akun saya</a>
+    </nav>
+    <div class="pengguna">
+      <p class="pengguna-nama">{{ g.user.nama }}</p>
+      {% if g.user.role != 'pemilik' and g.user.nama != role_label[g.user.role] %}<p class="pengguna-peran">{{ role_label[g.user.role] }}</p>{% endif %}
+      <form method="post" action="{{ url_for('logout') }}">
+        {{ csrf() }}
+        <button type="submit" class="tautan">Keluar</button>
+      </form>
+    </div>
+  </aside>
+  <main id="isi">
+    {{ pesan_flash() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

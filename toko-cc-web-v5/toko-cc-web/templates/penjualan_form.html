@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% macro baris(l) %}
+<tr data-id="{{ l.id }}">
+  <td>
+    <input type="hidden" name="item_id" class="in-id" value="{{ l.id }}">
+    <span class="baris-nama">{{ l.nama }}</span>
+    <span class="meta baris-merek">{{ l.merek }}</span>
+  </td>
+  <td><input type="number" name="jumlah" class="in-jumlah" min="1" step="1" value="{{ l.jumlah }}" aria-label="Jumlah"></td>
+  <td><input type="text" name="harga" class="in-harga" inputmode="numeric" value="{{ l.harga }}" aria-label="Harga satuan"></td>
+  <td class="num baris-sub"></td>
+  <td><button type="button" class="tautan hapus">Hapus</button></td>
+</tr>
+{% endmacro %}
+{% block title %}Catat penjualan{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Catat penjualan</h1>
+    <p>Catat transaksi yang sudah dibayar pelanggan di toko. Barang yang terjual otomatis tercatat keluar.</p>
+  </div>
+</header>
+
+<form method="post" class="jual" data-sekali>
+  {{ csrf() }}
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+
+  <section class="jual-barang">
+    <div class="isian picker" data-mode="baris">
+      <label for="cari">Tambah barang</label>
+      <input id="cari" type="search" class="picker-input" placeholder="Ketik nama, merek, atau kategori, lalu tekan Enter" autocomplete="off" autofocus>
+      <div class="picker-hasil" hidden></div>
+    </div>
+    <div class="jual-isyarat">
+      <p class="petunjuk" id="pesan-tambah" role="status" aria-live="polite"></p>
+      <label class="pilihan bunyi-pilihan"><input type="checkbox" id="bunyi" checked> Bunyi saat barang ditambahkan</label>
+    </div>
+
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Barang</th><th>Jumlah</th><th>Harga satuan</th><th class="num">Subtotal</th><th></th></tr></thead>
+        <tbody id="baris">
+          {% for l in form.lines %}{{ baris(l) }}{% endfor %}
+        </tbody>
+      </table>
+      <p class="kosong kosong-dalam" id="baris-kosong"{% if form.lines %} hidden{% endif %}>Belum ada barang. Cari barang di atas untuk menambahkannya.</p>
+    </div>
+    <p class="pesan-isian" id="pesan-baris" role="alert" hidden>Tambahkan minimal satu barang.</p>
+    <p class="petunjuk">Harga satuan terisi dari data barang. Ubah jika harga jual berbeda pada transaksi ini.</p>
+  </section>
+
+  <aside class="struk" aria-label="Ringkasan penjualan">
+    <p class="struk-toko">{{ store_name }}</p>
+    <div class="isian">
+      <label for="waktu">Waktu transaksi</label>
+      <input id="waktu" name="waktu" type="datetime-local" value="{{ form.waktu }}" required>
+    </div>
+    <fieldset class="isian">
+      <legend>Pembayaran</legend>
+      {% for m in metode_list %}
+      <label class="pilihan"><input type="radio" name="metode" value="{{ m }}"{% if form.metode == m %} checked{% endif %}> {{ m }}</label>
+      {% endfor %}
+    </fieldset>
+    <div class="isian">
+      <label for="catatan">Catatan (opsional)</label>
+      <input id="catatan" name="catatan" type="text" maxlength="200" value="{{ form.catatan }}">
+    </div>
+    <div class="struk-total">
+      <span>Total</span>
+      <strong id="total">Rp 0</strong>
+    </div>
+    <button type="submit" class="tombol tombol-penuh">Simpan penjualan</button>
+    <a class="tautan struk-batal" href="{{ url_for('penjualan') }}">Batal</a>
+  </aside>
+</form>
+
+<template id="baris-tpl">{{ baris({'id': '', 'nama': '', 'merek': '', 'jumlah': 1, 'harga': 0}) }}</template>
+<script type="application/json" id="katalog">{{ katalog|tojson }}</script>
+{% endblock %}

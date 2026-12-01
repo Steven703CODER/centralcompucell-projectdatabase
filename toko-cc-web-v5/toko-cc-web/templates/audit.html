@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_halaman with context %}
+{% block title %}Jejak audit{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Jejak audit</h1>
+    <p>Catatan siapa melakukan apa, kapan, dan dari alamat mana. Catatan ini hanya bisa dilihat pemilik dan tidak bisa diubah atau dihapus dari situs. Kata sandi tidak pernah dicatat.</p>
+  </div>
+</header>
+
+<form class="filter" method="get">
+  <div class="isian">
+    <label for="dari">Dari tanggal</label>
+    <input id="dari" name="dari" type="date" value="{{ dari }}">
+  </div>
+  <div class="isian">
+    <label for="sampai">Sampai tanggal</label>
+    <input id="sampai" name="sampai" type="date" value="{{ sampai }}">
+  </div>
+  <div class="isian">
+    <label for="pengguna">Pengguna</label>
+    <select id="pengguna" name="pengguna">
+      <option value="">Semua</option>
+      {% for a in akun_list %}<option value="{{ a.id }}"{% if pengguna == a.id|string %} selected{% endif %}>{{ a.nama }} ({{ a.username }})</option>{% endfor %}
+      <option value="tamu"{% if pengguna == 'tamu' %} selected{% endif %}>Belum masuk (gagal masuk)</option>
+    </select>
+  </div>
+  <div class="isian">
+    <label for="aksi">Jenis aksi</label>
+    <select id="aksi" name="aksi">
+      <option value="">Semua</option>
+      {% for k, v in aksi_list.items() %}<option value="{{ k }}"{% if aksi == k %} selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="tombol tombol-tenang">Tampilkan</button>
+  {% if dari or sampai or pengguna or aksi %}<a class="tautan" href="{{ url_for('audit_halaman') }}">Hapus filter</a>{% endif %}
+</form>
+
+{% if rows %}
+<div class="tabel-bungkus">
+  <table>
+    <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Rincian</th><th>Alamat</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="waktu">{{ r.waktu|tgl }}</td>
+        <td>{% if r.pelaku %}{{ r.pelaku }} <span class="meta">({{ r.pelaku_user }})</span>{% else %}<span class="meta">Belum masuk</span>{% endif %}</td>
+        <td>{{ aksi_list.get(r.aksi, r.aksi) }}</td>
+        <td>{{ r.rincian }}</td>
+        <td class="kolom-kode">{{ r.ip or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ nav_halaman(pager) }}
+{% else %}
+<p class="kosong">{% if dari or sampai or pengguna or aksi %}Tidak ada catatan yang cocok dengan filter.{% else %}Belum ada catatan.{% endif %}</p>
+{% endif %}
+{% endblock %}

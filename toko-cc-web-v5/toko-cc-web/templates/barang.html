@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, nav_halaman with context %}
+{% block title %}Data barang{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Data barang</h1>
+    <p>Kode, nama, merek, kategori, dan harga setiap barang.</p>
+  </div>
+  {% if bisa_tulis %}
+  <div class="aksi">
+    <a class="tombol" href="{{ url_for('barang_baru') }}">Tambah barang</a>
+    <a class="tombol tombol-tenang" href="{{ url_for('impor') }}">Impor dari Excel</a>
+  </div>
+  {% endif %}
+</header>
+
+<form class="filter" method="get">
+  <div class="isian">
+    <label for="q">Cari barang</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Nama, merek, atau kode">
+  </div>
+  <div class="isian">
+    <label for="kategori">Kategori</label>
+    <select id="kategori" name="kategori">
+      <option value="">Semua kategori</option>
+      {% for k in kategori %}<option value="{{ k }}"{% if k == kat %} selected{% endif %}>{{ k }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="isian">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="aktif"{% if status == 'aktif' %} selected{% endif %}>Aktif</option>
+      <option value="nonaktif"{% if status == 'nonaktif' %} selected{% endif %}>Nonaktif</option>
+      <option value="semua"{% if status == 'semua' %} selected{% endif %}>Semua</option>
+    </select>
+  </div>
+  <button type="submit" class="tombol tombol-tenang">Cari</button>
+  {% if q or kat or status != 'aktif' %}<a class="tautan" href="{{ url_for('barang') }}">Hapus filter</a>{% endif %}
+</form>
+
+{% if rows %}
+<div class="tabel-bungkus">
+  <table>
+    <thead>
+      <tr><th>Kode</th><th>Nama barang</th><th>Merek</th><th>Kategori</th><th class="num">Harga</th><th>Status</th>{% if bisa_tulis %}<th>Tindakan</th>{% endif %}</tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="waktu">{{ r.kode or '-' }}</td>
+        <td>{{ r.nama }}</td>
+        <td>{{ r.merek }}</td>
+        <td>{{ r.kategori }}</td>
+        <td class="num">{{ r.harga|rupiah }}</td>
+        <td><span class="lencana {{ 'lencana-aktif' if r.aktif else 'lencana-nonaktif' }}">{{ 'Aktif' if r.aktif else 'Nonaktif' }}</span></td>
+        {% if bisa_tulis %}
+        <td class="tindakan">
+          <a href="{{ url_for('barang_ubah', item_id=r.id) }}">Ubah</a>
+          <form method="post" action="{{ url_for('barang_aktif', item_id=r.id) }}">
+            {{ csrf() }}
+            <button type="submit" class="tautan">{{ 'Nonaktifkan' if r.aktif else 'Aktifkan' }}</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ nav_halaman(pager) }}
+{% else %}
+<p class="kosong">{% if q or kat or status != 'aktif' %}Tidak ada barang yang cocok dengan pencarian.{% else %}Belum ada barang.{% if bisa_tulis %} <a href="{{ url_for('barang_baru') }}">Tambah barang pertama</a>.{% endif %}{% endif %}</p>
+{% endif %}
+{% endblock %}

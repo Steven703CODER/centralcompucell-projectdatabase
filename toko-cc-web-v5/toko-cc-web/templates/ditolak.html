@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Akses ditolak{% endblock %}
+{% block body %}
+<div class="masuk">
+  <section class="masuk-kartu">
+    <h1>Komputer ini belum diberi izin</h1>
+    <p class="masuk-ket">{{ store_name }} hanya dapat dibuka dari komputer yang terdaftar.</p>
+    <p>Alamat komputer ini: <strong>{{ ip }}</strong></p>
+    <p class="masuk-catatan">Pemilik dapat menambahkan alamat ini lewat menu Perangkat berizin dari perangkat lain yang sudah diizinkan, atau ke pengaturan <code>TOKO_IZIN_IP</code> di komputer penyimpan data lalu menjalankan ulang situs.</p>
+  </section>
+</div>
+{% endblock %}

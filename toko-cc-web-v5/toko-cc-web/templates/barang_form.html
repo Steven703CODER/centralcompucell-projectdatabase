@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}{{ 'Ubah barang' if item else 'Tambah barang' }}{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>{{ 'Ubah barang' if item else 'Tambah barang' }}</h1>
+    <p>Setiap barang memiliki nama, merek, kategori, dan harga. Kode dan stok minimum boleh dikosongkan.</p>
+  </div>
+</header>
+
+<form method="post" class="formulir">
+  {{ csrf() }}
+  <div class="isian">
+    <label for="nama">Nama barang</label>
+    <input id="nama" name="nama" type="text" maxlength="120" value="{{ data.nama }}" required autofocus>
+  </div>
+  {% set tanpa = (data.merek or '')|lower == no_brand|lower %}
+  <div class="isian">
+    <label for="merek">Merek</label>
+    <input id="merek" name="merek" type="text" maxlength="60" list="daftar-merek" value="{{ '' if tanpa else data.merek }}"{% if tanpa %} disabled{% else %} required{% endif %}>
+    <datalist id="daftar-merek">
+      {% for m in merek_list if m|lower != no_brand|lower %}<option value="{{ m }}"></option>{% endfor %}
+    </datalist>
+    <label class="pilihan" for="tanpa-merek">
+      <input id="tanpa-merek" name="tanpa_merek" type="checkbox" value="1"{% if tanpa %} checked{% endif %}>
+      Barang ini tidak bermerek
+    </label>
+    <p class="petunjuk">Dicatat dengan merek <strong>{{ no_brand }}</strong>. Dua barang tanpa merek tidak boleh bernama sama, jadi bedakan namanya atau isi kodenya.</p>
+  </div>
+  <div class="isian">
+    <label for="kategori">Kategori</label>
+    <input id="kategori" name="kategori" type="text" maxlength="60" list="daftar-kategori" value="{{ data.kategori }}" required>
+    <datalist id="daftar-kategori">
+      {% for k in kategori %}<option value="{{ k }}"></option>{% endfor %}
+    </datalist>
+    <p class="petunjuk">Pilih dari daftar, atau ketik kategori baru.</p>
+  </div>
+  <div class="isian">
+    <label for="kode">Kode barang (opsional)</label>
+    <input id="kode" name="kode" type="text" maxlength="40" value="{{ data.kode }}" autocomplete="off">
+    <p class="petunjuk">Kode internal atau barcode. Kalau toko punya pemindai barcode, arahkan kursor ke kolom ini lalu pindai. Di kasir, ketik atau pindai kode untuk memilih barang.</p>
+  </div>
+  <div class="isian">
+    <label for="harga">Harga jual (rupiah)</label>
+    <input id="harga" name="harga" type="text" inputmode="numeric" value="{{ data.harga }}" required>
+    <p class="petunjuk">Tulis angka saja, misalnya 245000.{% if item %} Perubahan harga hanya berlaku untuk penjualan berikutnya. Penjualan lama tetap memakai harga saat itu.{% endif %}</p>
+  </div>
+  <div class="isian">
+    <label for="stok_minimum">Stok minimum</label>
+    <input id="stok_minimum" name="stok_minimum" type="number" min="0" step="1" value="{{ data.stok_minimum }}">
+    <p class="petunjuk">Batas peringatan stok menipis. Isi 0 jika tidak perlu. Peringatan muncul setelah penghitungan sisa stok diaktifkan.</p>
+  </div>
+  <div class="aksi">
+    <button type="submit" class="tombol">Simpan</button>
+    {% if not item %}<button type="submit" name="lagi" value="1" class="tombol tombol-tenang">Simpan dan tambah lagi</button>{% endif %}
+    <a class="tautan" href="{{ url_for('barang') }}">Batal</a>
+  </div>
+</form>
+
+{% if item %}
+<section class="panel">
+  <h2>Riwayat perubahan harga</h2>
+  {% if riwayat %}
+  <div class="tabel-bungkus">
+    <table>
+      <thead><tr><th>Waktu</th><th class="num">Harga lama</th><th class="num">Harga baru</th><th>Diubah oleh</th></tr></thead>
+      <tbody>
+      {% for r in riwayat %}
+        <tr><td class="waktu">{{ r.waktu|tgl }}</td><td class="num">{{ r.harga_lama|rupiah }}</td><td class="num">{{ r.harga_baru|rupiah }}</td><td>{{ r.pengubah }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="kosong">Harga barang ini belum pernah diubah.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

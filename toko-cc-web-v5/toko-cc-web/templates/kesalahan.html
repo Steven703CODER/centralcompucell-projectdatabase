@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Terjadi kendala{% endblock %}
+{% block body %}
+{% if g.user %}
+{{ super() }}
+{% else %}
+<div class="masuk">
+  <section class="masuk-kartu">
+    <h1>Terjadi kendala</h1>
+    <p class="masuk-ket">{{ pesan }}</p>
+    <p><a class="tombol" href="{{ url_for('login') }}">Ke halaman masuk</a></p>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>{% if kode == 404 %}Halaman tidak ditemukan{% elif kode == 403 %}Tindakan tidak diizinkan{% else %}Terjadi kendala{% endif %}</h1>
+    <p>{{ pesan }}</p>
+  </div>
+</header>
+<p><a class="tombol" href="{{ url_for('beranda') }}">Kembali ke beranda</a></p>
+{% endblock %}

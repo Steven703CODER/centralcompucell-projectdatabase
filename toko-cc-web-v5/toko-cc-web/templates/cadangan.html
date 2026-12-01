@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Cadangan data{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Cadangan data</h1>
+    <p>Salinan database untuk berjaga-jaga bila komputer atau aplikasi bermasalah. Cadangan dibuat otomatis sekali sehari saat pengguna pertama masuk, dan pemilik bisa membuatnya kapan saja.</p>
+  </div>
+  {% if adalah_pemilik %}
+  <div class="aksi">
+    <form method="post" action="{{ url_for('cadangkan') }}">
+      {{ csrf() }}
+      <button type="submit" class="tombol">Cadangkan sekarang</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+
+{% if folder2 %}
+<p class="pesan pesan-info">Setiap cadangan juga disalin otomatis ke <strong class="aman-teks">{{ folder2 }}</strong>.</p>
+{% else %}
+<p class="pesan pesan-peringatan">Cadangan baru tersimpan di komputer yang sama. Agar aman bila komputer rusak, unduh cadangan ke flashdisk secara berkala, atau isi TOKO_CADANGAN_KE di <code>pengaturan.txt</code> agar disalin otomatis ke flashdisk.</p>
+{% endif %}
+
+{% if berkas %}
+<div class="tabel-bungkus">
+  <table>
+    <thead><tr><th>Berkas</th><th>Dibuat</th><th class="num">Ukuran</th><th></th></tr></thead>
+    <tbody>
+    {% for b in berkas %}
+      <tr>
+        <td class="kolom-kode">{{ b.nama }}</td>
+        <td class="waktu">{{ b.waktu.strftime('%Y-%m-%d %H:%M')|tgl }}</td>
+        <td class="num">{{ b.ukuran|ukuran }}</td>
+        <td class="waktu"><a href="{{ url_for('cadangan_unduh', nama=b.nama) }}">Unduh</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="catatan-kecil">Sistem menyimpan 60 cadangan terbaru.</p>
+{% else %}
+<p class="kosong">Belum ada cadangan.</p>
+{% endif %}
+
+<section class="panel panel-jarak">
+  <h2>Memulihkan data</h2>
+  {% if adalah_pemilik %}
+  {% if berkas %}
+  <p>Mengganti <strong>seluruh data saat ini</strong> (barang, penjualan, akun, kata sandi, dan perangkat berizin) dengan isi satu cadangan. Data saat ini disimpan dulu sebagai berkas <code>sebelum-pulih-...</code> di folder cadangan, jadi pemulihan bisa dibatalkan. Lakukan saat tidak ada yang sedang mencatat transaksi. Setelah selesai, semua pengguna harus masuk kembali.</p>
+  <form method="post" action="{{ url_for('cadangan_pulihkan') }}" class="formulir"
+        data-konfirmasi="Pulihkan database? Seluruh data saat ini akan diganti dengan isi cadangan yang dipilih.">
+    {{ csrf() }}
+    <div class="isian">
+      <label for="berkas">Cadangan yang dipakai</label>
+      <select id="berkas" name="berkas" required>
+        {% for b in berkas %}<option value="{{ b.nama }}">{{ b.nama }} ({{ b.waktu.strftime('%Y-%m-%d %H:%M')|tgl }})</option>{% endfor %}
+      </select>
+    </div>
+    <div class="isian">
+      <label for="sandi">Kata sandi Anda</label>
+      <input id="sandi" name="sandi" type="password" autocomplete="current-password" required>
+      <p class="petunjuk">Diminta sebagai konfirmasi karena tindakan ini mengganti semua data.</p>
+    </div>
+    <button type="submit" class="tombol tombol-bahaya">Pulihkan database</button>
+  </form>
+  {% else %}
+  <p class="kosong">Belum ada cadangan untuk dipulihkan.</p>
+  {% endif %}
+  <p class="catatan-kecil">Cara lain, dari komputer toko dengan situs ditutup: <code>python app.py pulihkan</code>.</p>
+  {% else %}
+  <p>Pemulihan data hanya dapat dilakukan oleh pemilik.</p>
+  {% endif %}
+</section>
+{% endblock %}

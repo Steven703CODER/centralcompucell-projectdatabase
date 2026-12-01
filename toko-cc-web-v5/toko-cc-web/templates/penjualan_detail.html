@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Penjualan #{{ sale.id }}{% endblock %}
+{% block content %}
+<header class="kepala tidak-cetak">
+  <div>
+    <h1>Penjualan #{{ sale.id }}</h1>
+    <p>Dicatat oleh {{ sale.pencatat }}. {% if sale.status == 'batal' %}Penjualan ini dibatalkan, barangnya sudah dikembalikan ke stok.{% else %}Barang yang terjual sudah tercatat keluar.{% endif %}</p>
+  </div>
+  <div class="aksi">
+    <a class="tombol tombol-tenang" href="{{ url_for('penjualan') }}">Kembali ke daftar</a>
+  </div>
+</header>
+
+{% if sale.status == 'batal' %}
+<div class="pesan pesan-peringatan tidak-cetak" role="status">
+  <p><strong>Dibatalkan</strong> oleh {{ sale.pembatal }} pada {{ sale.dibatalkan_waktu|tgl }}.</p>
+  <p>Alasan: {{ sale.alasan_batal }}</p>
+</div>
+{% endif %}
+
+<article class="struk struk-detail">
+  <p class="struk-toko">{{ store_name }}</p>
+  {% if sale.status == 'batal' %}<p class="struk-dibatalkan">DIBATALKAN</p>{% endif %}
+  <p class="struk-baris"><span>No. penjualan</span><span>#{{ sale.id }}</span></p>
+  <p class="struk-baris"><span>Waktu</span><span>{{ sale.waktu|tgl }}</span></p>
+  <p class="struk-baris"><span>Pembayaran</span><span>{{ sale.metode }}</span></p>
+  <hr>
+  {% for l in lines %}
+  <div class="struk-barang">
+    <p class="struk-baris"><span>{{ l.nama }}</span><span>{{ (l.jumlah * l.harga)|rupiah }}</span></p>
+    <p class="struk-rinci">{{ l.merek }}, {{ l.jumlah }} x {{ l.harga|rupiah }}</p>
+  </div>
+  {% endfor %}
+  <hr>
+  <p class="struk-baris struk-jumlah"><span>Total</span><span>{{ sale.total|rupiah }}</span></p>
+  {% if sale.catatan %}<p class="struk-rinci">Catatan: {{ sale.catatan }}</p>{% endif %}
+</article>
+
+{% if bisa_tulis and sale.status == 'selesai' %}
+<form method="post" action="{{ url_for('penjualan_batal', sale_id=sale.id) }}" class="formulir batal-form tidak-cetak"
+      data-konfirmasi="Batalkan penjualan #{{ sale.id }}? Barangnya akan dikembalikan ke stok dan tindakan ini tidak bisa diurungkan.">
+  {{ csrf() }}
+  <h2>Salah input?</h2>
+  <div class="isian">
+    <label for="alasan">Alasan pembatalan</label>
+    <input id="alasan" name="alasan" type="text" maxlength="200" required placeholder="Contoh: salah pilih barang">
+    <p class="petunjuk">Penjualan tidak dihapus. Statusnya menjadi Batal dan barangnya dicatat masuk kembali, sehingga jejaknya tetap ada. Setelah itu catat ulang penjualan yang benar.</p>
+  </div>
+  <button type="submit" class="tombol tombol-bahaya">Batalkan penjualan ini</button>
+</form>
+{% endif %}
+{% endblock %}

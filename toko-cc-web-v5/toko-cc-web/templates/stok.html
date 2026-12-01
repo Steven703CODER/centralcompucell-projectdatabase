@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_halaman with context %}
+{% block title %}Stok{% endblock %}
+{% block content %}
+<header class="kepala">
+  <div>
+    <h1>Stok</h1>
+    <p>{{ pager.total }} barang aktif.</p>
+  </div>
+  {% if bisa_tulis %}
+  {% endif %}
+  <div class="aksi">
+    {% if bisa_tulis %}<a class="tombol" href="{{ url_for('mutasi_baru', jenis='masuk') }}">Catat barang masuk</a>{% endif %}
+    <a class="tombol tombol-tenang" href="{{ url_for('stok_xlsx', q=q, kategori=kat, tampil=tampil) }}">Unduh Excel</a>
+  </div>
+</header>
+
+{% if not show_stock_qty %}
+<p class="pesan pesan-info">Sisa stok belum dihitung pada tahap ini. Tabel menampilkan jumlah barang yang sudah tercatat masuk dan keluar.</p>
+{% endif %}
+
+<form class="filter" method="get">
+  <div class="isian">
+    <label for="q">Cari barang</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Nama, merek, atau kode">
+  </div>
+  <div class="isian">
+    <label for="kategori">Kategori</label>
+    <select id="kategori" name="kategori">
+      <option value="">Semua kategori</option>
+      {% for k in kategori %}<option value="{{ k }}"{% if k == kat %} selected{% endif %}>{{ k }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if show_stock_qty %}
+  <div class="isian">
+    <label for="tampil">Tampilkan</label>
+    <select id="tampil" name="tampil">
+      <option value="">Semua barang</option>
+      <option value="menipis"{% if tampil == 'menipis' %} selected{% endif %}>Menipis atau habis</option>
+    </select>
+  </div>
+  {% endif %}
+  <button type="submit" class="tombol tombol-tenang">Cari</button>
+  {% if q or kat or tampil %}<a class="tautan" href="{{ url_for('stok') }}">Hapus filter</a>{% endif %}
+</form>
+
+{% if rows %}
+<div class="tabel-bungkus">
+  <table>
+    <thead>
+      <tr>
+        <th>Barang</th><th>Kategori</th><th class="num">Harga</th>
+        <th class="num">Tercatat masuk</th><th class="num">Tercatat keluar</th>
+        {% if show_stock_qty %}<th class="num">Sisa stok</th>{% endif %}
+        <th>Gerakan terakhir</th>
+        {% if bisa_tulis %}<th></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.nama }}{% if show_stock_qty %}{% if r.sisa <= 0 %} <span class="lencana lencana-habis">Habis</span>{% elif r.sisa <= r.stok_minimum %} <span class="lencana lencana-menipis">Menipis</span>{% endif %}{% endif %}<span class="meta">{{ r.merek }}{% if r.kode %}, {{ r.kode }}{% endif %}</span></td>
+        <td>{{ r.kategori }}</td>
+        <td class="num">{{ r.harga|rupiah }}</td>
+        <td class="num">{{ r.masuk }}</td>
+        <td class="num">{{ r.keluar }}</td>
+        {% if show_stock_qty %}<td class="num{% if r.sisa < 0 %} negatif{% endif %}"><strong>{{ r.sisa }}</strong></td>{% endif %}
+        <td class="waktu">{{ r.terakhir|tgl if r.terakhir else 'Belum ada' }}</td>
+        {% if bisa_tulis %}<td class="waktu"><a href="{{ url_for('mutasi_baru', jenis='masuk', item=r.id) }}">Catat masuk</a></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ nav_halaman(pager) }}
+{% else %}
+<p class="kosong">{% if q or kat or tampil %}Tidak ada barang yang cocok dengan pencarian.{% else %}Belum ada barang di data barang.{% if bisa_tulis %} <a href="{{ url_for('barang_baru') }}">Tambah barang pertama</a>.{% endif %}{% endif %}</p>
+{% endif %}
+{% endblock %}
